@@ -565,6 +565,7 @@ body:has(#setup:not([hidden])) #temaToggle{top:calc(10px + env(safe-area-inset-t
 #seloCla .sb{width:40px;height:auto}
 #seloCla .sp{width:48px;height:48px;margin-left:-8px;border-radius:50%}
 html.tema-noite img.sicb{width:38px;height:47px;border-radius:0;object-fit:contain;background:transparent;margin:0 4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+html.gfx-leve *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 
 <canvas id="cv" aria-label="Tabuleiro do jogo"></canvas>
@@ -1326,16 +1327,30 @@ function aiTrain(p,W,goals){const cs=playerCities(p.id);const neutral=goals.some
     for(const k of order){if(!av.includes(k))continue;if(p.gold-unitCost(p,k)<keep)continue;if(doTrain(c,k))break;}}}
 
 // ======================= RENDERIZAÇÃO =======================
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false});
 const TW=64,TH=32;
 const cam={x:0,y:0,z:1};
 let W_=0,H_=0,dpr=1,time=0;
 const motes=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.4+.1}));
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W_=window.innerWidth;H_=window.innerHeight;cv.width=W_*dpr;cv.height=H_*dpr;}
+const GFX_KEY='mosaica-graficos';
+const PERF={modo:(()=>{try{const v=localStorage.getItem(GFX_KEY);return v==='leve'||v==='completo'?v:'auto';}catch(e){return 'auto';}})(),
+  fraco:/Android/i.test(navigator.userAgent)||(navigator.deviceMemory>0&&navigator.deviceMemory<=4),lento:0,ult:0,n:0,soma:0,amostras:0};
+// lento: 0 normal, 1 = 30 qps e nitidez 1.5, 2 = 30 qps e nitidez 1
+function gfxLeve(){return PERF.modo==='leve'||(PERF.modo==='auto'&&(PERF.fraco||PERF.lento>0));}
+function gfxPasso(){return PERF.modo==='leve'||(PERF.modo==='auto'&&PERF.lento>0)?2:1;}
+function gfxDpr(){if(PERF.modo==='completo')return 2;if(PERF.modo==='leve')return 1.25;return PERF.lento>=2?1:(PERF.fraco||PERF.lento)?1.5:2;}
+function gfxMede(ts){// ajusta sozinho se o aparelho não acompanha
+  if(PERF.modo!=='auto'||PERF.lento>=2||!S||document.hidden){PERF.ult=ts;return;}
+  const d=ts-PERF.ult;PERF.ult=ts;if(!(d>0)||d>250)return;PERF.soma+=d;PERF.n++;
+  if(PERF.soma>=2000&&PERF.n>=8){const med=PERF.soma/PERF.n;PERF.n=0;PERF.soma=0;PERF.amostras++;
+    const alvo=gfxPasso()>1?1000/30:1000/60;
+    if(med>alvo*1.45&&PERF.amostras>1){PERF.lento++;PERF.amostras=0;resize();}}}
+function resize(){dpr=Math.min(gfxDpr(),window.devicePixelRatio||1);W_=window.innerWidth;H_=window.innerHeight;cv.width=Math.round(W_*dpr);cv.height=Math.round(H_*dpr);
+  document.documentElement.classList.toggle('gfx-leve',gfxLeve());}
 window.addEventListener('resize',resize);resize();
 function centerOn(x,y){const p=camPoint(x,y);cam.t=null;cam.x=p.x;cam.y=p.y;}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255];}
-function shade(h,f){const[r,g,b]=hexRgb(h);return`rgb(${Math.min(255,r*f|0)},${Math.min(255,g*f|0)},${Math.min(255,b*f|0)})`;}
+const SHADE_C=new Map();function shade(h,f){const k=h+'|'+f;let v=SHADE_C.get(k);if(v)return v;const[r,g,b]=hexRgb(h);v=`rgb(${Math.min(255,r*f|0)},${Math.min(255,g*f|0)},${Math.min(255,b*f|0)})`;if(SHADE_C.size<4000)SHADE_C.set(k,v);return v;}
 function rgba(h,a){const[r,g,b]=hexRgb(h);return`rgba(${r},${g},${b},${a})`;}
 const COL={campo:'#c9e59a',floresta:'#93cf8a',montanha:'#c7bfd8',raso:'#9fdde6',oceano:'#6eb2da',fog:'#2b2e63'};
 const WCOL={campo:'#e4ecf3',floresta:'#cfe2df',montanha:'#dcd8ea',raso:'#e2f4fb',oceano:'#7fb6d8'};
@@ -2158,16 +2173,20 @@ function portrait(type,clan){const k=type+'|'+clan;if(portraitCache[k])return po
   drawChar(c,type,clan,CLANS[clan].color,type==='ariete'||type==='balista'?35:32,56,1,0,1,false,sc);
   return portraitCache[k]=cnv.toDataURL();}
 function floatText(x,y,text,color){if(S&&!S.over&&!human().explored[I(x,y)])return;ui.floats.push({x,y,text,color,t0:performance.now()});}
-function render(ts){time=ts||0;
+let BGC=null;
+function render(ts){if(ts&&PERF.ultQ&&ts-PERF.ultQ<(gfxPasso()>1?1000/30:1000/60)-4){requestAnimationFrame(render);return;}if(ts)PERF.ultQ=ts;gfxMede(ts||0);time=ts||0;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const bg=ctx.createRadialGradient(W_*.5,H_*.45,50,W_*.5,H_*.5,Math.max(W_,H_)*.8);bg.addColorStop(0,TEMA?'#1c2a5e':'#24275e');bg.addColorStop(1,TEMA?'#060a18':'#0c0d26');ctx.fillStyle=bg;ctx.fillRect(0,0,W_,H_);
-  for(const m of motes){const yy=((m.y*H_-time*.01*m.s)%H_+H_)%H_;ctx.fillStyle=`rgba(255,225,160,${.25+.2*Math.sin(time*.001+m.x*9)})`;ctx.beginPath();ctx.arc(m.x*W_,yy,m.r,0,7);ctx.fill();}
+  if(!BGC||BGC.w!==W_||BGC.h!==H_||BGC.t!==!!TEMA){const bg=ctx.createRadialGradient(W_*.5,H_*.45,50,W_*.5,H_*.5,Math.max(W_,H_)*.8);bg.addColorStop(0,TEMA?'#1c2a5e':'#24275e');bg.addColorStop(1,TEMA?'#060a18':'#0c0d26');BGC={w:W_,h:H_,t:!!TEMA,g:bg};}
+  ctx.fillStyle=BGC.g;ctx.fillRect(0,0,W_,H_);
+  const nMotes=gfxLeve()?20:motes.length;for(let mi=0;mi<nMotes;mi++){const m=motes[mi];const yy=((m.y*H_-time*.01*m.s)%H_+H_)%H_;ctx.fillStyle=`rgba(255,225,160,${.25+.2*Math.sin(time*.001+m.x*9)})`;ctx.beginPath();ctx.arc(m.x*W_,yy,m.r,0,7);ctx.fill();}
   if(!S){requestAnimationFrame(render);return;}
   camTick();const sh_=shakeOff();ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(cam.x+sh_[0]),dpr*(cam.y+sh_[1]));
   const me=human(),winter=isWinter();
   const moveSet=new Set(ui.moves.map(m=>m.x+','+m.y)),atkSet=new Set(ui.attacks.map(e=>e.x+','+e.y));
   for(const u of S.units){{const lk=LERP();u.rx+=(u.x-u.rx)*lk;u.ry+=(u.y-u.ry)*lk;}if(Math.abs(u.x-u.rx)<.01)u.rx=u.x;if(Math.abs(u.y-u.ry)<.01)u.ry=u.y;}
+  const vz=cam.z||1,vx0=-cam.x/vz-TW*.75,vx1=(W_-cam.x)/vz+TW*.75,vy0=-cam.y/vz-60,vy1=(H_-cam.y)/vz+110;
   for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y<0||y>=N)continue;
+    {const wx=(x-y)*TW/2,wy=(x+y)*TH/2;if(wx<vx0||wx>vx1||wy<vy0||wy>vy1)continue;}
     const t=T(x,y),ex=!!me.explored[I(x,y)]||S.over,g=tileGeom(x,y,ex,t);
     if(!ex){drawTileBody(g,COL.fog);ctx.fillStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.arc(g.cx-8,g.cy-2,6,0,7);ctx.arc(g.cx+6,g.cy+1,8,0,7);ctx.fill();continue;}
     drawTileBody(g,winter?WCOL[t.t]:COL[t.t]);
@@ -2536,6 +2555,7 @@ function openSettings(){const saved=readSave();const tg=(k,n,sub,on,lab)=>`<butt
   ${tg('vib',tr('Vibração'),hapticOk()?tr('ao atacar, conquistar e nos avisos'):tr('indisponível neste aparelho'),CFG.vib&&hapticOk())}
   ${tg('visual',tr('Visual do jogo'),tr('Noite Dourada ou Clássico'),true,TEMA?tr('Noite Dourada'):tr('Clássico'))}
   ${tg('nomes',tr('Nomes das cidades'),tr('mostrar o nome sobre cada cidade no mapa'),CFG.nomes!=='nunca',CFG.nomes==='sempre'?tr('Sempre'):CFG.nomes==='nunca'?tr('Nunca'):tr('Ao aproximar'))}
+  ${tg('graficos',tr('Qualidade gráfica'),tr('Leve deixa o jogo mais rápido em celulares simples'),PERF.modo!=='leve',PERF.modo==='leve'?tr('Leve'):PERF.modo==='completo'?tr('Completa'):tr('Automática'))}
   ${tg('speed',tr('Velocidade das animações'),tr('movimento das unidades e turno dos rivais'),fastUI(),fastUI()?tr('Rápida'):tr('Normal'))}
   ${SHOP()&&!HID()?`<button class="btn" data-a="shop-open"><span>🛒 ${tr('Loja')}<span class="sub">${tr('clãs extras e mapas maiores')}</span></span><span class="muted"></span></button>`:''}
   <button class="btn" data-a="set-tut"><span>${tr('Refazer a partida guiada')}</span><span class="muted">${tr('na próxima partida')}</span></button>
@@ -2721,13 +2741,13 @@ function haptic(k){if(!CFG.vib||quiet())return;const H=window.Capacitor?.Plugins
   try{if(H){if(k==='warn')H.notification({type:'WARNING'});else if(k==='success')H.notification({type:'SUCCESS'});else H.impact({style:k==='heavy'?'HEAVY':k==='medium'?'MEDIUM':'LIGHT'});}
     else if(navigator.vibrate)navigator.vibrate({light:10,medium:22,heavy:[35,40,35],warn:[45,70,45,70,45],success:[20,50,40]}[k]||10);}catch(e){}}
 const fastUI=()=>CFG.speed==='rapida';
-const LERP=()=>fastUI()?.5:.25, aiDelay=()=>fastUI()?110:380;
+const LERP=()=>{const k=fastUI()?.5:.25;return gfxPasso()>1?1-(1-k)*(1-k):k;}, aiDelay=()=>fastUI()?110:380;
 
 // ======================= CÂMERA, TREMOR E FAIXAS =======================
 function camPoint(x,y,z=cam.z){const wx=(x-y)*TW/2,wy=(x+y)*TH/2,narrow=W_<720;return {x:(narrow?W_/2:(W_-320)/2)-wx*z,y:(narrow?H_*.47:H_/2)-wy*z};}
 function panTo(x,y){cam.t=camPoint(x,y);}
 function clampCam(){const cx=(W_/2-cam.x)/cam.z,cy=(H_*.45-cam.y)/cam.z;const mx=Math.max(-N*TW/2,Math.min(N*TW/2,cx)),my=Math.max(0,Math.min(N*TH,cy));cam.x+=(cx-mx)*cam.z;cam.y+=(cy-my)*cam.z;}
-function camTick(){if(cam.t){const k=fastUI()?.34:.16;cam.x+=(cam.t.x-cam.x)*k;cam.y+=(cam.t.y-cam.y)*k;if(Math.abs(cam.t.x-cam.x)+Math.abs(cam.t.y-cam.y)<.6){cam.x=cam.t.x;cam.y=cam.t.y;cam.t=null;}}}
+function camTick(){if(cam.t){const k0=fastUI()?.34:.16,k=gfxPasso()>1?1-(1-k0)*(1-k0):k0;cam.x+=(cam.t.x-cam.x)*k;cam.y+=(cam.t.y-cam.y)*k;if(Math.abs(cam.t.x-cam.x)+Math.abs(cam.t.y-cam.y)<.6){cam.x=cam.t.x;cam.y=cam.t.y;cam.t=null;}}}
 function shake(a){if(quiet()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ui.shake={t0:performance.now(),a:Math.max(a,ui.shake&&performance.now()-ui.shake.t0<200?ui.shake.a:0)};}
 function shakeOff(){const s=ui.shake;if(!s)return [0,0];const k=(performance.now()-s.t0)/300;if(k>=1){ui.shake=null;return [0,0];}const a=s.a*(1-k);return [Math.sin(k*38)*a,Math.cos(k*31)*a*.6];}
 function burst(x,y,col){if(quiet()||!S||!human().explored[I(x,y)])return;ui.fx.push({burst:true,x,y,col,t0:performance.now()});}
@@ -2825,7 +2845,7 @@ function coachUpdate(){const el=$('coach');document.querySelectorAll('.coachhl')
   document.addEventListener('click',e=>{const b=e.target.closest('button,[data-a],.tn');if(b&&!b.disabled)sfx('tap');
     const a=e.target.closest('[data-a]');if(!a||a.disabled)return;const k=a.dataset.k;
     switch(a.dataset.a){
-      case 'cfg':if(k==='speed')CFG.speed=fastUI()?'normal':'rapida';else if(k==='visual'){TEMA=!TEMA;try{localStorage.setItem(TEMA_KEY,TEMA?'noite':'atual')}catch(e){}window.temaAplica&&temaAplica();}else if(k==='nomes')CFG.nomes=({auto:'sempre',sempre:'nunca',nunca:'auto'})[CFG.nomes||'auto'];else CFG[k]=!CFG[k];saveCfg();if(k==='vib'&&CFG.vib)haptic('medium');if(CFG.sfx||CFG.music)audioWake();musicSync();if(k==='sfx'&&CFG.sfx)setTimeout(()=>sfx('ok'),60);openSettings();break;
+      case 'cfg':if(k==='speed')CFG.speed=fastUI()?'normal':'rapida';else if(k==='visual'){TEMA=!TEMA;try{localStorage.setItem(TEMA_KEY,TEMA?'noite':'atual')}catch(e){}window.temaAplica&&temaAplica();}else if(k==='graficos'){PERF.modo=({auto:'leve',leve:'completo',completo:'auto'})[PERF.modo];PERF.lento=0;PERF.amostras=0;try{localStorage.setItem(GFX_KEY,PERF.modo)}catch(e){}resize();}else if(k==='nomes')CFG.nomes=({auto:'sempre',sempre:'nunca',nunca:'auto'})[CFG.nomes||'auto'];else CFG[k]=!CFG[k];saveCfg();if(k==='vib'&&CFG.vib)haptic('medium');if(CFG.sfx||CFG.music)audioWake();musicSync();if(k==='sfx'&&CFG.sfx)setTimeout(()=>sfx('ok'),60);openSettings();break;
       case 'menu-settings':openSettings();break;
       case 'coach-skip':coachEnd();toast(tr('Guia encerrado. As dicas ficam no Menu.'));break;
       case 'coach-ok':if(S&&S.tut){S.tut.i++;coachUpdate();}break;
@@ -3620,13 +3640,14 @@ window.__mosaica={state:()=>S,sizes:SIZES,
 const COL0=Object.assign({},COL);
 const COLN={campo:'#a7c46a',floresta:'#6fa45e',montanha:'#9d96bd',raso:'#55b8cf',oceano:'#2a6aa6',fog:'#18204a'};
 const dTB=drawTileBody,dTD=drawTerrainDetail;
+const TB_GR=new Map();
 function tbNoite(g,top){
   ctx.fillStyle=shade(top,.62);ctx.beginPath();ctx.moveTo(g.cx-TW/2,g.cy);ctx.lineTo(g.cx,g.cy+TH/2);ctx.lineTo(g.cx,g.bottom+TH/2);ctx.lineTo(g.cx-TW/2,g.bottom);ctx.closePath();ctx.fill();
   ctx.fillStyle=shade(top,.42);ctx.beginPath();ctx.moveTo(g.cx+TW/2,g.cy);ctx.lineTo(g.cx,g.cy+TH/2);ctx.lineTo(g.cx,g.bottom+TH/2);ctx.lineTo(g.cx+TW/2,g.bottom);ctx.closePath();ctx.fill();
   // faixa de terra sob a grama
   ctx.fillStyle='rgba(60,38,20,.35)';ctx.beginPath();ctx.moveTo(g.cx-TW/2,g.cy);ctx.lineTo(g.cx,g.cy+TH/2);ctx.lineTo(g.cx+TW/2,g.cy);ctx.lineTo(g.cx+TW/2,g.cy+3);ctx.lineTo(g.cx,g.cy+TH/2+3);ctx.lineTo(g.cx-TW/2,g.cy+3);ctx.closePath();ctx.fill();
-  const gr=ctx.createLinearGradient(g.cx,g.cy-TH/2,g.cx,g.cy+TH/2);gr.addColorStop(0,shade(top,1.12));gr.addColorStop(1,shade(top,.9));
-  ctx.fillStyle=gr;diamond(g.cx,g.cy);ctx.fill();
+  let gr=TB_GR.get(top);if(!gr){gr=ctx.createLinearGradient(0,-TH/2,0,TH/2);gr.addColorStop(0,shade(top,1.12));gr.addColorStop(1,shade(top,.9));TB_GR.set(top,gr);}
+  ctx.translate(g.cx,g.cy);ctx.fillStyle=gr;diamond(0,0);ctx.fill();ctx.translate(-g.cx,-g.cy);
   ctx.strokeStyle='rgba(255,226,150,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g.cx-TW/2,g.cy);ctx.lineTo(g.cx,g.cy-TH/2);ctx.lineTo(g.cx+TW/2,g.cy);ctx.stroke();
   ctx.strokeStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.moveTo(g.cx-TW/2,g.cy);ctx.lineTo(g.cx,g.cy+TH/2);ctx.lineTo(g.cx+TW/2,g.cy);ctx.stroke();}
 function pinho(x,y,s){
@@ -3776,12 +3797,12 @@ function seloTick(){const k=TEMA?claCitado():null;
   if(!k){if(!selo.hidden)selo.hidden=true;seloK=null;}
   else{if(k!==seloK){seloK=k;let por='';try{por=portrait(CLAN_UNIT[k],k);}catch(e){}selo.innerHTML=`<img class="sb" src="${emblema(k)}" alt=""><img class="sp" src="${por}" alt="">`;}
     const r=document.getElementById('modalBody').getBoundingClientRect();selo.style.top=Math.max(4,r.top-30)+'px';selo.style.left=(r.right-104)+'px';selo.hidden=false;}
-  requestAnimationFrame(seloTick);}
+  setTimeout(()=>requestAnimationFrame(seloTick),200);}
 requestAnimationFrame(seloTick);
 window.sicBrasao=function(sw){if(!sw)return '';const k=Object.keys(CLANS).find(k=>CLANS[k].color.toLowerCase()===String(sw).toLowerCase());
   return k?`<img class="sic sicb" src="${emblema(k)}" alt="${tr('Brasão dos {c}',{c:CLANS[k].n})}">`:'';};
 // ---------- traduções dos textos novos ----------
-try{const T={"Visual do jogo": ["Game look", "Aspecto del juego", "Apparence du jeu", "Spieloptik", "Aspetto del gioco", "ゲームの見た目", "游戏外观"], "Noite Dourada ou Clássico": ["Golden Night or Classic", "Noche Dorada o Clásico", "Nuit dorée ou Classique", "Goldene Nacht oder Klassisch", "Notte dorata o Classico", "ゴールデンナイトまたはクラシック", "金色之夜或经典"], "Noite Dourada": ["Golden Night", "Noche Dorada", "Nuit dorée", "Goldene Nacht", "Notte dorata", "ゴールデンナイト", "金色之夜"], "Clássico": ["Classic", "Clásico", "Classique", "Klassisch", "Classico", "クラシック", "经典"], "Nomes das cidades": ["City names", "Nombres de las ciudades", "Noms des villes", "Städtenamen", "Nomi delle città", "都市名", "城市名称"], "mostrar o nome sobre cada cidade no mapa": ["show each city's name on the map", "mostrar el nombre de cada ciudad en el mapa", "afficher le nom de chaque ville sur la carte", "Namen jeder Stadt auf der Karte zeigen", "mostra il nome di ogni città sulla mappa", "マップ上に各都市の名前を表示", "在地图上显示每座城市的名称"], "Sempre": ["Always", "Siempre", "Toujours", "Immer", "Sempre", "常に", "始终"], "Nunca": ["Never", "Nunca", "Jamais", "Nie", "Mai", "表示しない", "从不"], "Ao aproximar": ["When zoomed in", "Al acercar", "En zoomant", "Beim Heranzoomen", "Con lo zoom", "ズーム時", "放大时"], "Brasão dos {c}": ["{c} coat of arms", "Escudo de los {c}", "Blason des {c}", "Wappen der {c}", "Stemma dei {c}", "{c}の紋章", "{c}的纹章"]};['en','es','fr','de','it','ja','zh'].forEach((l,i)=>{L10N[l]=L10N[l]||{};for(const k in T)if(L10N[l][k]==null)L10N[l][k]=T[k][i];});}catch(e){}
+try{const T={"Qualidade gráfica":["Graphics quality","Calidad gráfica","Qualité graphique","Grafikqualität","Qualità grafica","グラフィック品質","画质"],"Leve deixa o jogo mais rápido em celulares simples":["Light makes the game faster on simpler phones","Ligera hace el juego más rápido en móviles sencillos","Légère rend le jeu plus rapide sur les téléphones modestes","Leicht macht das Spiel auf einfachen Handys schneller","Leggera rende il gioco più veloce sui telefoni semplici","「軽量」はシンプルなスマホで動作を速くします","「流畅」可让游戏在普通手机上更快"],"Automática":["Automatic","Automática","Automatique","Automatisch","Automatica","自動","自动"],"Leve":["Light","Ligera","Légère","Leicht","Leggera","軽量","流畅"],"Completa":["Full","Completa","Complète","Voll","Completa","高品質","完整"],"Visual do jogo": ["Game look", "Aspecto del juego", "Apparence du jeu", "Spieloptik", "Aspetto del gioco", "ゲームの見た目", "游戏外观"], "Noite Dourada ou Clássico": ["Golden Night or Classic", "Noche Dorada o Clásico", "Nuit dorée ou Classique", "Goldene Nacht oder Klassisch", "Notte dorata o Classico", "ゴールデンナイトまたはクラシック", "金色之夜或经典"], "Noite Dourada": ["Golden Night", "Noche Dorada", "Nuit dorée", "Goldene Nacht", "Notte dorata", "ゴールデンナイト", "金色之夜"], "Clássico": ["Classic", "Clásico", "Classique", "Klassisch", "Classico", "クラシック", "经典"], "Nomes das cidades": ["City names", "Nombres de las ciudades", "Noms des villes", "Städtenamen", "Nomi delle città", "都市名", "城市名称"], "mostrar o nome sobre cada cidade no mapa": ["show each city's name on the map", "mostrar el nombre de cada ciudad en el mapa", "afficher le nom de chaque ville sur la carte", "Namen jeder Stadt auf der Karte zeigen", "mostra il nome di ogni città sulla mappa", "マップ上に各都市の名前を表示", "在地图上显示每座城市的名称"], "Sempre": ["Always", "Siempre", "Toujours", "Immer", "Sempre", "常に", "始终"], "Nunca": ["Never", "Nunca", "Jamais", "Nie", "Mai", "表示しない", "从不"], "Ao aproximar": ["When zoomed in", "Al acercar", "En zoomant", "Beim Heranzoomen", "Con lo zoom", "ズーム時", "放大时"], "Brasão dos {c}": ["{c} coat of arms", "Escudo de los {c}", "Blason des {c}", "Wappen der {c}", "Stemma dei {c}", "{c}の紋章", "{c}的纹章"]};['en','es','fr','de','it','ja','zh'].forEach((l,i)=>{L10N[l]=L10N[l]||{};for(const k in T)if(L10N[l][k]==null)L10N[l][k]=T[k][i];});}catch(e){}
 // ---------- liga/desliga ----------
 function aplicaEmblemas(){document.querySelectorAll('.cpk[data-start-clan] img').forEach(im=>{if(im.dataset.orig&&im.src!==im.dataset.orig)im.src=im.dataset.orig;});}
 const brasaoHtml=k=>`<div class="brasao"><img src="${emblema(k)}" alt="${tr('Brasão dos {c}',{c:CLANS[k].n})}"></div>`;
