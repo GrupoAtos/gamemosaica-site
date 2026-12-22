@@ -462,3 +462,119 @@ T["zh"] = dict(
          ("9. 适用法律","本条款受巴西法律管辖。")],
   nf_title="页面未找到", nf_text="该页面不存在。", nf_back="返回首页",
 )
+
+# ---------------------------------------------------------------------------
+# Atualização de 22/12/2026 (jogo v33): os apps já estão na App Store e no Google Play,
+# com compras opcionais (clãs extras, mapas grandes, mais clãs por partida, pacote completo),
+# e o jogo ganhou partidas para várias pessoas no mesmo aparelho.
+# Cada idioma recebe: soon, store_lbl, f[1] (jogar com amigos), f[5], faq (troca a de compras
+# e acrescenta a de amigos), priv (acrescenta Compras), terms_summary, terms[1], terms[5], updated.
+APP_STORE = "https://apps.apple.com/app/id6832417312"
+GOOGLE_PLAY = "https://play.google.com/store/apps/details?id=br.com.atosproducoes.mosaica"
+UPD = {
+ "pt": dict(
+  soon="Grátis no navegador do computador ou do celular, e também nos apps para iPhone, iPad e Android.",
+  store_lbl="Baixe o app",
+  f1=("Jogue com amigos","De 2 a 4 pessoas no mesmo aparelho, cada uma na sua vez. Uma cortina esconde o mapa entre um turno e outro, e dá para misturar pessoas e clãs da IA."),
+  f5=("Sem internet, sem anúncios","Jogue em qualquer lugar, em 8 idiomas e sem anúncios. O jogo é grátis; nos apps, conteúdo extra pode ser liberado com compras opcionais."),
+  faq_friends=("Dá para jogar com amigos?","Sim, no mesmo aparelho. Em Nova partida, escolha quantas pessoas vão jogar (de 2 a 4) e o clã de cada uma. Na vez de cada pessoa, o mapa fica coberto até ela tocar em \"Começar meu turno\". Os outros lugares da partida ficam com clãs da IA."),
+  faq_buy=("Tem anúncios ou compras dentro do app?","Anúncios, não. O Mosaica é gratuito, com os 6 clãs clássicos e o mapa Padrão. Nos apps há compras opcionais, pagas uma vez só: Clãs extras, Mapas grandes, Mais clãs na partida e o Pacote completo. Elas ficam ligadas à sua conta da App Store ou do Google Play; se trocar de aparelho, use \"Restaurar compras\" na Loja do jogo."),
+  priv_buy=("Compras (App Store e Google Play)","As compras opcionais são feitas pela Apple ou pelo Google, nas regras da loja. Nós não recebemos seus dados de pagamento nem de cartão; o app só recebe da loja a confirmação de quais itens você liberou, para abrir o conteúdo no aparelho."),
+  terms_summary="<strong>Resumo:</strong> o Mosaica é gratuito para jogar, com compras opcionais nos apps. Jogue à vontade, não copie nem revenda o jogo, e lembre que ele é oferecido \"como está\".",
+  t1=("2. Licença de uso","Concedemos a você uma licença pessoal, não exclusiva e intransferível para jogar o Mosaica nos aparelhos que você possui ou controla, para fins não comerciais."),
+  t5=("6. Preço, compras e atualizações","O Mosaica é gratuito para baixar e jogar, sem anúncios. Os apps oferecem compras opcionais que liberam conteúdo extra, como clãs, tamanhos de mapa e número de clãs por partida. As compras são processadas pela App Store ou pelo Google Play, seguem as regras de pagamento e reembolso da loja e ficam ligadas à sua conta da loja. Podemos lançar atualizações que mudem, acrescentem ou removam recursos, ou deixar de oferecer o jogo a qualquer momento."),
+  updated="Última atualização: 22 de dezembro de 2026"),
+ "en": dict(
+  soon="Free in your desktop or mobile browser, and also as an app for iPhone, iPad and Android.",
+  store_lbl="Get the app",
+  f1=("Play with friends","2 to 4 people on the same device, taking turns. A curtain hides the map between turns, and you can mix people with AI clans."),
+  f5=("No internet, no ads","Play anywhere, in 8 languages, with no ads. The game is free; in the apps, extra content can be unlocked with optional purchases."),
+  faq_friends=("Can I play with friends?","Yes, on the same device. In New game, choose how many people will play (2 to 4) and each person's clan. On each person's turn the map stays covered until they tap \"Start my turn\". Any other seats in the match are filled by AI clans."),
+  faq_buy=("Are there ads or in-app purchases?","No ads. Mosaica is free, with the 6 classic clans and the Standard map. The apps offer optional one-time purchases: Extra clans, Large maps, More clans per match and the Complete pack. They are tied to your App Store or Google Play account; on a new device, use \"Restore purchases\" in the game's Shop."),
+  priv_buy=("Purchases (App Store and Google Play)","Optional purchases are made through Apple or Google, under the store's rules. We never receive your payment or card details; the app only gets confirmation from the store of which items you unlocked, so it can open that content on the device."),
+  terms_summary="<strong>Summary:</strong> Mosaica is free to play, with optional purchases in the apps. Enjoy it, don't copy or resell the game, and remember it is provided \"as is\".",
+  t1=("2. License","We grant you a personal, non-exclusive, non-transferable license to play Mosaica on devices you own or control, for non-commercial purposes."),
+  t5=("6. Price, purchases and updates","Mosaica is free to download and play, with no ads. The apps offer optional purchases that unlock extra content, such as clans, map sizes and the number of clans per match. Purchases are processed by the App Store or Google Play, follow the store's payment and refund rules and are tied to your store account. We may release updates that change, add or remove features, or stop offering the game at any time."),
+  updated="Last updated: December 22, 2026"),
+ "es": dict(
+  soon="Gratis en el navegador del ordenador o del móvil, y también en las apps para iPhone, iPad y Android.",
+  store_lbl="Descarga la app",
+  f1=("Juega con amigos","De 2 a 4 personas en el mismo dispositivo, cada una en su turno. Una cortina tapa el mapa entre turnos, y puedes mezclar personas con clanes de la IA."),
+  f5=("Sin internet, sin anuncios","Juega donde quieras, en 8 idiomas y sin anuncios. El juego es gratis; en las apps, el contenido extra se puede desbloquear con compras opcionales."),
+  faq_friends=("¿Puedo jugar con amigos?","Sí, en el mismo dispositivo. En Nueva partida, elige cuántas personas van a jugar (de 2 a 4) y el clan de cada una. En el turno de cada persona, el mapa queda tapado hasta que toque \"Empezar mi turno\". Los demás puestos de la partida los ocupan clanes de la IA."),
+  faq_buy=("¿Tiene anuncios o compras dentro de la app?","Anuncios, no. Mosaica es gratis, con los 6 clanes clásicos y el mapa Estándar. En las apps hay compras opcionales de un solo pago: Clanes extra, Mapas grandes, Más clanes por partida y el Paquete completo. Quedan asociadas a tu cuenta de App Store o Google Play; si cambias de dispositivo, usa \"Restaurar compras\" en la Tienda del juego."),
+  priv_buy=("Compras (App Store y Google Play)","Las compras opcionales se hacen a través de Apple o Google, según las reglas de la tienda. Nunca recibimos tus datos de pago ni de tarjeta; la app solo recibe de la tienda la confirmación de qué elementos desbloqueaste, para abrir ese contenido en el dispositivo."),
+  terms_summary="<strong>Resumen:</strong> Mosaica es gratis para jugar, con compras opcionales en las apps. Disfrútalo, no copies ni revendas el juego y recuerda que se ofrece \"tal cual\".",
+  t1=("2. Licencia de uso","Te concedemos una licencia personal, no exclusiva e intransferible para jugar a Mosaica en los dispositivos que poseas o controles, con fines no comerciales."),
+  t5=("6. Precio, compras y actualizaciones","Mosaica es gratis para descargar y jugar, sin anuncios. Las apps ofrecen compras opcionales que desbloquean contenido extra, como clanes, tamaños de mapa y número de clanes por partida. Las compras las procesa App Store o Google Play, siguen las reglas de pago y reembolso de la tienda y quedan asociadas a tu cuenta de la tienda. Podemos publicar actualizaciones que cambien, añadan o eliminen funciones, o dejar de ofrecer el juego en cualquier momento."),
+  updated="Última actualización: 22 de diciembre de 2026"),
+ "fr": dict(
+  soon="Gratuit dans le navigateur de l'ordinateur ou du mobile, et aussi en appli pour iPhone, iPad et Android.",
+  store_lbl="Télécharger l'appli",
+  f1=("Jouez entre amis","De 2 à 4 personnes sur le même appareil, chacune à son tour. Un rideau cache la carte entre les tours, et vous pouvez mélanger joueurs et clans de l'IA."),
+  f5=("Sans internet, sans pub","Jouez partout, en 8 langues et sans publicité. Le jeu est gratuit ; dans les applis, du contenu en plus peut être débloqué par des achats facultatifs."),
+  faq_friends=("Peut-on jouer entre amis ?","Oui, sur le même appareil. Dans Nouvelle partie, choisissez le nombre de personnes (de 2 à 4) et le clan de chacune. Au tour de chaque personne, la carte reste cachée jusqu'à ce qu'elle touche « Commencer mon tour ». Les autres places de la partie sont prises par des clans de l'IA."),
+  faq_buy=("Y a-t-il des pubs ou des achats intégrés ?","Pas de pub. Mosaica est gratuit, avec les 6 clans classiques et la carte Standard. Les applis proposent des achats facultatifs, payés une seule fois : Clans supplémentaires, Grandes cartes, Plus de clans par partie et le Pack complet. Ils sont liés à votre compte App Store ou Google Play ; sur un nouvel appareil, utilisez « Restaurer les achats » dans la Boutique du jeu."),
+  priv_buy=("Achats (App Store et Google Play)","Les achats facultatifs passent par Apple ou Google, selon les règles de la boutique. Nous ne recevons jamais vos données de paiement ni de carte ; l'appli reçoit seulement de la boutique la confirmation des éléments débloqués, pour ouvrir ce contenu sur l'appareil."),
+  terms_summary="<strong>Résumé :</strong> Mosaica est gratuit, avec des achats facultatifs dans les applis. Amusez-vous, ne copiez pas et ne revendez pas le jeu, et rappelez-vous qu'il est fourni « en l'état ».",
+  t1=("2. Licence","Nous vous accordons une licence personnelle, non exclusive et non transférable pour jouer à Mosaica sur les appareils que vous possédez ou contrôlez, à des fins non commerciales."),
+  t5=("6. Prix, achats et mises à jour","Mosaica est gratuit à télécharger et à jouer, sans publicité. Les applis proposent des achats facultatifs qui débloquent du contenu en plus, comme des clans, des tailles de carte et le nombre de clans par partie. Les achats sont traités par l'App Store ou Google Play, suivent les règles de paiement et de remboursement de la boutique et sont liés à votre compte de la boutique. Nous pouvons publier des mises à jour qui modifient, ajoutent ou retirent des fonctions, ou cesser de proposer le jeu à tout moment."),
+  updated="Dernière mise à jour : 22 décembre 2026"),
+ "de": dict(
+  soon="Kostenlos im Browser auf Computer oder Handy und auch als App für iPhone, iPad und Android.",
+  store_lbl="App laden",
+  f1=("Mit Freunden spielen","2 bis 4 Personen auf demselben Gerät, abwechselnd am Zug. Ein Vorhang verdeckt die Karte zwischen den Zügen, und Menschen und KI-Clans lassen sich mischen."),
+  f5=("Ohne Internet, ohne Werbung","Spiel überall, in 8 Sprachen und ohne Werbung. Das Spiel ist kostenlos; in den Apps lassen sich Extras mit optionalen Käufen freischalten."),
+  faq_friends=("Kann ich mit Freunden spielen?","Ja, auf demselben Gerät. Wähle unter Neue Partie, wie viele Personen spielen (2 bis 4) und welchen Clan jede Person führt. Im Zug jeder Person bleibt die Karte verdeckt, bis sie auf „Meinen Zug beginnen“ tippt. Die übrigen Plätze im Spiel übernehmen KI-Clans."),
+  faq_buy=("Gibt es Werbung oder In-App-Käufe?","Werbung nicht. Mosaica ist kostenlos, mit den 6 klassischen Clans und der Standardkarte. Die Apps bieten optionale Einmalkäufe: Zusatz-Clans, Große Karten, Mehr Clans pro Partie und das Komplettpaket. Sie sind an dein App-Store- oder Google-Play-Konto gebunden; auf einem neuen Gerät nutze „Käufe wiederherstellen“ im Shop des Spiels."),
+  priv_buy=("Käufe (App Store und Google Play)","Optionale Käufe laufen über Apple oder Google nach den Regeln des Stores. Wir erhalten nie deine Zahlungs- oder Kartendaten; die App bekommt vom Store nur die Bestätigung, welche Inhalte du freigeschaltet hast, damit sie sie auf dem Gerät öffnen kann."),
+  terms_summary="<strong>Kurz gesagt:</strong> Mosaica ist kostenlos spielbar, mit optionalen Käufen in den Apps. Viel Spaß, kopiere oder verkaufe das Spiel nicht weiter und denk daran, dass es „wie besehen“ angeboten wird.",
+  t1=("2. Lizenz","Wir gewähren dir eine persönliche, nicht exklusive und nicht übertragbare Lizenz, Mosaica auf Geräten, die du besitzt oder kontrollierst, zu nicht kommerziellen Zwecken zu spielen."),
+  t5=("6. Preis, Käufe und Updates","Mosaica ist kostenlos herunterzuladen und zu spielen, ohne Werbung. Die Apps bieten optionale Käufe, die zusätzliche Inhalte freischalten, etwa Clans, Kartengrößen und die Anzahl der Clans pro Spiel. Käufe werden über den App Store oder Google Play abgewickelt, folgen deren Zahlungs- und Erstattungsregeln und sind an dein Store-Konto gebunden. Wir können Updates veröffentlichen, die Funktionen ändern, hinzufügen oder entfernen, oder das Spiel jederzeit nicht mehr anbieten."),
+  updated="Zuletzt aktualisiert: 22. Dezember 2026"),
+ "it": dict(
+  soon="Gratis nel browser del computer o del telefono, e anche come app per iPhone, iPad e Android.",
+  store_lbl="Scarica l'app",
+  f1=("Gioca con gli amici","Da 2 a 4 persone sullo stesso dispositivo, ognuna al proprio turno. Una tenda copre la mappa tra un turno e l'altro, e puoi mescolare persone e clan dell'IA."),
+  f5=("Senza internet, senza pubblicità","Gioca ovunque, in 8 lingue e senza pubblicità. Il gioco è gratuito; nelle app, i contenuti extra si sbloccano con acquisti facoltativi."),
+  faq_friends=("Posso giocare con gli amici?","Sì, sullo stesso dispositivo. In Nuova partita, scegli quante persone giocano (da 2 a 4) e il clan di ognuna. Al turno di ogni persona, la mappa resta coperta finché non tocca \"Inizia il mio turno\". Gli altri posti della partita sono occupati da clan dell'IA."),
+  faq_buy=("Ci sono pubblicità o acquisti in-app?","Pubblicità, no. Mosaica è gratuito, con i 6 clan classici e la mappa Standard. Nelle app ci sono acquisti facoltativi, pagati una sola volta: Clan extra, Mappe grandi, Più clan per partita e il Pacchetto completo. Restano legati al tuo account App Store o Google Play; su un nuovo dispositivo, usa \"Ripristina acquisti\" nel Negozio del gioco."),
+  priv_buy=("Acquisti (App Store e Google Play)","Gli acquisti facoltativi avvengono tramite Apple o Google, secondo le regole dello store. Non riceviamo mai i tuoi dati di pagamento o della carta; l'app riceve dallo store solo la conferma di quali contenuti hai sbloccato, per aprirli sul dispositivo."),
+  terms_summary="<strong>In breve:</strong> Mosaica è gratuito, con acquisti facoltativi nelle app. Divertiti, non copiare né rivendere il gioco e ricorda che è offerto \"così com'è\".",
+  t1=("2. Licenza d'uso","Ti concediamo una licenza personale, non esclusiva e non trasferibile per giocare a Mosaica sui dispositivi che possiedi o controlli, per scopi non commerciali."),
+  t5=("6. Prezzo, acquisti e aggiornamenti","Mosaica è gratuito da scaricare e da giocare, senza pubblicità. Le app offrono acquisti facoltativi che sbloccano contenuti extra, come clan, dimensioni della mappa e numero di clan per partita. Gli acquisti sono gestiti dall'App Store o da Google Play, seguono le regole di pagamento e rimborso dello store e restano legati al tuo account dello store. Possiamo pubblicare aggiornamenti che cambiano, aggiungono o rimuovono funzioni, o smettere di offrire il gioco in qualsiasi momento."),
+  updated="Ultimo aggiornamento: 22 dicembre 2026"),
+ "ja": dict(
+  soon="パソコンやスマートフォンのブラウザで無料。iPhone・iPad・Android のアプリもあります。",
+  store_lbl="アプリを入手",
+  f1=("友だちと遊ぶ","1台の端末で2〜4人が交代でプレイ。ターンの合間は幕がマップを隠します。人とAIの部族を混ぜることもできます。"),
+  f5=("ネット不要・広告なし","どこでも8か国語で、広告なしで遊べます。ゲームは無料。アプリでは追加コンテンツを任意の購入で解放できます。"),
+  faq_friends=("友だちと遊べますか？","はい、同じ端末で遊べます。「新しいゲーム」で遊ぶ人数（2〜4人）とそれぞれの部族を選びます。各プレイヤーの番では「自分のターンを始める」をタップするまでマップが隠れます。残りの枠はAIの部族が担当します。"),
+  faq_buy=("広告やアプリ内課金はありますか？","広告はありません。Mosaica は無料で、6つのクラシック部族と標準マップで遊べます。アプリには一度きりの任意の購入があります：追加氏族、大きなマップ、対局の氏族を増やす、コンプリートパック。購入は App Store または Google Play のアカウントにひも付きます。新しい端末ではゲーム内ショップの「購入を復元」を使ってください。"),
+  priv_buy=("購入（App Store と Google Play）","任意の購入は Apple または Google を通じて、各ストアのルールに従って行われます。支払い情報やカード情報を私たちが受け取ることはありません。アプリはどの項目が解放されたかの確認だけをストアから受け取り、端末上でその内容を開きます。"),
+  terms_summary="<strong>要約：</strong>Mosaica は無料で遊べ、アプリには任意の購入があります。自由に楽しんでください。ただしゲームの複製や転売は禁止です。本ゲームは「現状のまま」提供されます。",
+  t1=("2. 使用許諾","あなたが所有または管理する端末で、非商用目的に Mosaica を遊ぶための個人的・非独占的・譲渡不可の使用許諾を付与します。"),
+  t5=("6. 価格・購入・アップデート","Mosaica は広告なしで、無料でダウンロードして遊べます。アプリでは、部族、マップサイズ、対戦あたりの部族数などの追加コンテンツを解放する任意の購入を提供しています。購入は App Store または Google Play が処理し、各ストアの支払いと返金のルールに従い、ストアのアカウントにひも付きます。機能を変更・追加・削除するアップデートを公開すること、またはいつでもゲームの提供を終了することがあります。"),
+  updated="最終更新日：2026年12月22日"),
+ "zh": dict(
+  soon="在电脑或手机浏览器中免费游玩，也有适用于 iPhone、iPad 和 Android 的应用。",
+  store_lbl="下载应用",
+  f1=("和朋友一起玩","2 到 4 人在同一台设备上轮流游玩。回合之间会有幕布遮住地图，还可以让真人和 AI 部族混合对战。"),
+  f5=("无需联网，没有广告","随时随地用 8 种语言游玩，没有广告。游戏免费；在应用中，可以通过可选购买解锁额外内容。"),
+  faq_friends=("可以和朋友一起玩吗？","可以，在同一台设备上。在“新游戏”中选择参与人数（2 到 4 人）以及每个人的部族。轮到某人时，地图会一直被遮住，直到他点击“开始我的回合”。对局中的其余位置由 AI 部族担任。"),
+  faq_buy=("有广告或应用内购买吗？","没有广告。Mosaica 免费，包含 6 个经典部族和标准地图。应用中提供一次性的可选购买：额外氏族、大地图、更多氏族同场和完整包。购买内容与你的 App Store 或 Google Play 账户绑定；换新设备时，请在游戏商店中使用“恢复购买”。"),
+  priv_buy=("购买（App Store 与 Google Play）","可选购买通过 Apple 或 Google 按照商店规则完成。我们不会收到你的支付或银行卡信息；应用只会从商店收到你解锁了哪些项目的确认，以便在设备上开启相应内容。"),
+  terms_summary="<strong>摘要：</strong>Mosaica 可免费游玩，应用中提供可选购买。尽情享受，但请勿复制或转售游戏。本游戏按“现状”提供。",
+  t1=("2. 许可","我们授予你个人、非独占且不可转让的许可，可在你拥有或控制的设备上以非商业目的游玩 Mosaica。"),
+  t5=("6. 价格、购买与更新","Mosaica 可免费下载和游玩，没有广告。应用提供可选购买，用于解锁额外内容，例如部族、地图尺寸和每局的部族数量。购买由 App Store 或 Google Play 处理，遵循商店的支付和退款规则，并与你的商店账户绑定。我们可能发布更改、新增或移除功能的更新，也可能随时停止提供本游戏。"),
+  updated="最后更新：2026年12月22日"),
+}
+for _l, _u in UPD.items():
+    _t = T[_l]
+    _t["soon"] = _u["soon"]; _t["store_lbl"] = _u["store_lbl"]
+    _t["f"] = list(_t["f"]); _t["f"][1] = _u["f1"]; _t["f"][5] = _u["f5"]
+    _faq = list(_t["faq"]); _faq[5] = _u["faq_buy"]; _faq.insert(3, _u["faq_friends"]); _t["faq"] = _faq
+    _priv = list(_t["priv"]); _priv.insert(4, _u["priv_buy"]); _t["priv"] = _priv
+    _t["terms_summary"] = _u["terms_summary"]
+    _terms = list(_t["terms"]); _terms[1] = _u["t1"]; _terms[5] = _u["t5"]; _t["terms"] = _terms
+    _t["updated"] = _u["updated"]

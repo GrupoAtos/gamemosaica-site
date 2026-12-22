@@ -81,3 +81,5 @@ nav.top{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;
 }
 h1,h2{overflow-wrap:break-word;hyphens:auto}
 footer .wrap > a{display:inline-block;margin:0 16px 6px 0}
+.stores{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}
+.btn.small{padding:8px 14px;font-size:14px;border-radius:12px}
