@@ -2678,8 +2678,10 @@ const CFG=Object.assign({sfx:true,music:true,vib:true,speed:'normal'},(()=>{try{
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){}}
 const quiet=()=>!!(S&&S.fast);
 let AC=null,sfxBus=null,musBus=null,noiseBuf=null;
+const AUD_ANDROID=/Android/i.test(navigator.userAgent);
 function audioInit(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-  try{AC=new C();}catch(e){AC=null;return;}
+  try{AC=AUD_ANDROID?new C({latencyHint:'playback'}):new C();}catch(e){try{AC=new C();}catch(e2){AC=null;return;}}
+  MUS.on=false;clearInterval(MUS.timer);AC.onstatechange=()=>musicSync();
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(AC.destination);
   sfxBus=AC.createGain();sfxBus.gain.value=.9;sfxBus.connect(comp);
   musBus=AC.createGain();musBus.gain.value=0;musBus.connect(comp);
@@ -2688,10 +2690,15 @@ function audioInit(){if(AC)return;const C=window.AudioContext||window.webkitAudi
   noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
 function audioWake(){if(!CFG.sfx&&!CFG.music)return;audioInit();if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});musicSync();}
 window.addEventListener('pointerdown',audioWake,true);window.addEventListener('keydown',audioWake,true);
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(CFG.sfx||CFG.music)AC.resume().catch(()=>{});});
-function tone(bus,f,t,dur,type,vol,f2,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+function audioReset(){const old=AC;AC=null;sfxBus=musBus=null;VOZ.n=0;MUS.on=false;clearInterval(MUS.timer);if(old){old.onstatechange=null;try{old.close();}catch(e){}}}
+function audioCheck(){if(!AC||document.hidden||!(CFG.sfx||CFG.music))return;const t0=AC.currentTime;
+  AC.resume().catch(()=>{}).then(()=>setTimeout(()=>{if(!AC||document.hidden)return;if(AC.state==='running'&&AC.currentTime===t0)audioReset();else musicSync();},900));}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else audioCheck();});
+window.addEventListener('pageshow',audioCheck);window.addEventListener('focus',audioCheck);
+const VOZ={n:0};const vozFim=n=>{VOZ.n++;n.onended=()=>{VOZ.n--;};};
+function tone(bus,f,t,dur,type,vol,f2,att){const o=AC.createOscillator(),g=AC.createGain();if(bus===sfxBus)vozFim(o);o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.03);}
-function noise(bus,t,dur,vol,freq,q){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q||1;const g=AC.createGain();
+function noise(bus,t,dur,vol,freq,q){const s=AC.createBufferSource();s.buffer=noiseBuf;vozFim(s);const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q||1;const g=AC.createGain();
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t);s.stop(t+dur+.02);}
 function pad(f,t,dur,type,vol,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(musBus);o.start(t);o.stop(t+dur+.05);}
 const seq=(fs,step,dur,type,vol)=>t=>fs.forEach((f,i)=>tone(sfxBus,f,t+i*step,dur,type,vol));
@@ -2718,7 +2725,7 @@ const SFX={
   lose:t=>{seq([440,415,349,294],.24,.6,'triangle',.2)(t);tone(sfxBus,73,t+.7,1.4,'sine',.3);},
 };
 const sfxLast={};
-function sfx(k){if(!CFG.sfx||quiet()||!AC||AC.state!=='running'||!SFX[k])return;const n=performance.now();if(n-(sfxLast[k]||0)<70)return;sfxLast[k]=n;try{SFX[k](AC.currentTime+.01);}catch(e){}}
+function sfx(k){if(!CFG.sfx||quiet()||!AC||AC.state!=='running'||!SFX[k])return;if(VOZ.n>(AUD_ANDROID?14:28))return;const n=performance.now();if(n-(sfxLast[k]||0)<70)return;sfxLast[k]=n;try{SFX[k](AC.currentTime+.01);}catch(e){}}
 // ---- música gerada: acordes lentos + dedilhado pentatônico (nada gravado, composição própria)
 const MUS={on:false,timer:null,next:0,bar:0};
 const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -2733,8 +2740,8 @@ function musicBar(t0){const ch=PROG[MUS.bar%PROG.length],beat=.84,calm=!S;
   MUS.bar++;return beat*4;}
 function musicSync(){const want=CFG.music&&!!AC&&AC.state==='running'&&!document.hidden;
   if(want&&!MUS.on){MUS.on=true;MUS.next=AC.currentTime+.15;musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(Math.max(.0001,musBus.gain.value),AC.currentTime);musBus.gain.linearRampToValueAtTime(.3,AC.currentTime+2.5);
-    MUS.timer=setInterval(()=>{if(!AC||AC.state!=='running')return;if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.1;while(MUS.next<AC.currentTime+1.2)MUS.next+=musicBar(MUS.next);},300);}
-  else if(!want&&MUS.on){MUS.on=false;clearInterval(MUS.timer);if(AC){musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,AC.currentTime);musBus.gain.linearRampToValueAtTime(.0001,AC.currentTime+.6);}}}
+    MUS.timer=setInterval(()=>{if(!AC||AC.state!=='running')return;if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.1;while(MUS.next<AC.currentTime+3)MUS.next+=musicBar(MUS.next);},400);}
+  else if(!want&&MUS.on){MUS.on=false;clearInterval(MUS.timer);if(AC&&musBus){musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,AC.currentTime);musBus.gain.linearRampToValueAtTime(.0001,AC.currentTime+.6);}}}
 if(AC===null)document.addEventListener('visibilitychange',()=>setTimeout(musicSync,400));
 const hapticOk=()=>!!(window.Capacitor?.Plugins?.Haptics||navigator.vibrate);
 function haptic(k){if(!CFG.vib||quiet())return;const H=window.Capacitor?.Plugins?.Haptics;
