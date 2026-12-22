@@ -2732,7 +2732,7 @@ const hz=m=>440*Math.pow(2,(m-69)/12);
 const PROG=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64],[50,57,62,66,69],[52,59,64,67,71],[43,50,55,59,62],[45,52,57,64,69]];
 function musicBar(t0){const ch=PROG[MUS.bar%PROG.length],beat=.84,calm=!S;
   pad(hz(ch[0]-12),t0,beat*4.1,'sine',.3,.3);pad(hz(ch[0]),t0,beat*4.1,'sine',.12,.5);
-  [ch[1],ch[2],ch[3]].forEach((m,i)=>{pad(hz(m),t0,beat*4.6,'triangle',.07,1.2);pad(hz(m)*1.004,t0,beat*4.6,'sine',.07,1.5);});
+  [ch[1],ch[2],ch[3]].forEach((m,i)=>{pad(hz(m),t0,beat*4.6,'triangle',AUD_ANDROID?.1:.07,1.2);if(!AUD_ANDROID)pad(hz(m)*1.004,t0,beat*4.6,'sine',.07,1.5);});
   const pool=[ch[2]+12,ch[3]+12,ch[4]+12,ch[2]+24,ch[1]+12];let last=-1;
   for(let i=0;i<8;i++){if(Math.random()<(calm?.42:.6)||i===0){let k;do{k=Math.floor(Math.random()*pool.length);}while(k===last);last=k;
     tone(musBus,hz(pool[k]),t0+i*beat/2+(i%2?.02:0),.9,'triangle',i%4===0?.22:.15,0,.012);}}
