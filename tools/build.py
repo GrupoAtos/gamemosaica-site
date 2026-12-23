@@ -5,7 +5,7 @@ pt-BR fica na raiz; os outros idiomas em /en/, /es/, /fr/, /de/, /it/, /ja/, /zh
 """
 import json, os, html, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from textos import T, LANGS, HTML_LANG, LANG_NAME, EMAIL
+from textos import T, LANGS, HTML_LANG, LANG_NAME, EMAIL, APP_STORE, GOOGLE_PLAY
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STORIES = json.load(open(os.path.join(os.path.dirname(__file__), "historias-clas.json")))
@@ -105,6 +105,7 @@ def home(l):
         <a class="btn ghost" href="{url(l, "clas/")}">{t["btn_clans"]}</a>
       </div>
       <p class="soon">{t["soon"]}</p>
+      <div class="stores" aria-label="{t["store_lbl"]}"><span>{t["store_lbl"]}:</span><a class="btn ghost small" href="{APP_STORE}" rel="noopener">App Store</a><a class="btn ghost small" href="{GOOGLE_PLAY}" rel="noopener">Google Play</a></div>
     </div>
     <div class="phones">
       <img src="/img/inicio.webp" width="390" height="844" alt="{t["alt_home"]}">
